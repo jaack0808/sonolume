@@ -563,7 +563,13 @@
   }
 
   // --- Event handlers ---
-  dropZone.addEventListener('click', () => audioFileInput.click());
+  dropZone.addEventListener('click', () => {
+    // In fullscreen the canvas is for watching: opening a file dialog there
+    // would kick the browser out of fullscreen. Outside fullscreen, clicking
+    // still opens the picker so a new track can be chosen.
+    if (getFullscreenElement()) return;
+    audioFileInput.click();
+  });
 
   dropZone.addEventListener('dragover', (e) => {
     e.preventDefault();
