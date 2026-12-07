@@ -512,3 +512,77 @@ body {
   color: var(--text-muted);
   letter-spacing: 0.05em;
 }
+/* Fullscreen button */
+.btn-fullscreen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-fullscreen:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.btn-fullscreen svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Canvas wrapper while fullscreen */
+.canvas-wrap:fullscreen {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+  background: #0a0a0b;
+}
+.canvas-wrap:-webkit-full-screen {
+  aspect-ratio: auto;
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  cursor: default;
+  background: #0a0a0b;
+}
+
+/* Keyboard shortcut list */
+.shortcut-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.shortcut-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.shortcut-list span {
+  margin-left: auto;
+}
+.shortcut-list kbd {
+  min-width: 1.6rem;
+  padding: 0.15rem 0.45rem;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  background: var(--bg-panel-alt);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+}

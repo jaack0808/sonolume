@@ -50,6 +50,11 @@
             <span class="track-name" id="trackName">No track loaded</span>
           </div>
           <div class="time-display" id="timeDisplay">0:00 / 0:00</div>
+          <button class="btn-fullscreen" id="fullscreenBtn" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+            </svg>
+          </button>
         </div>
       </section>
 
@@ -189,6 +194,16 @@
           <p class="section-hint">Paste lyrics (plain text or LRC with timestamps for sync), or load an MP3 with embedded lyrics (ID3). Auto-transcription isn’t available.</p>
           <textarea id="lyricsInput" rows="5" placeholder="Paste lyrics here..." style="width:100%;resize:vertical;padding:0.5rem;background:var(--bg-panel-alt);border:1px solid var(--border);color:var(--text-primary);border-radius:3px;font-family:var(--font-body);font-size:0.85rem;"></textarea>
           <div id="lyricsDisplay" style="margin-top:0.75rem;max-height:160px;overflow:auto;padding:0.5rem;background:var(--bg-panel-alt);border:1px solid var(--border);border-radius:3px;color:var(--text-secondary);font-size:0.85rem;white-space:pre-wrap;line-height:1.5;">No lyrics loaded.</div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Keyboard shortcuts</h2>
+          <ul class="shortcut-list">
+            <li><kbd>Space</kbd><span>Play / pause</span></li>
+            <li><kbd>F</kbd><span>Toggle fullscreen</span></li>
+            <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd><span>Seek 5 seconds</span></li>
+            <li><kbd>R</kbd><span>Randomize all</span></li>
+          </ul>
         </div>
 
         <div class="panel-section export-section">

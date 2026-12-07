@@ -586,7 +586,7 @@
     if (file) loadAudioFile(file);
   });
 
-  playBtn.addEventListener('click', async () => {
+  async function togglePlay() {
     if (!audioEl) return;
     initAudioContext();
     if (audioCtx.state === 'suspended') await audioCtx.resume();
@@ -598,6 +598,85 @@
       audioEl.pause();
       playLabel.textContent = 'Play';
       playIcon.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"></polygon></svg>';
+    }
+  }
+  playBtn.addEventListener('click', togglePlay);
+
+  // --- Fullscreen ---
+  const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+  function getFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function toggleFullscreen() {
+    if (getFullscreenElement()) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      // Fullscreen the wrapper (not just the canvas) so the lyrics overlay and
+      // drop overlay keep their layout.
+      const req = dropZone.requestFullscreen || dropZone.webkitRequestFullscreen;
+      if (req) {
+        const result = req.call(dropZone);
+        if (result && result.catch) result.catch(() => {});
+      }
+    }
+  }
+
+  function onFullscreenChange() {
+    // Wait a frame so the new layout size is applied before measuring.
+    requestAnimationFrame(() => {
+      setupCanvasSize();
+      initParticles();
+    });
+  }
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+  if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+  // --- Keyboard shortcuts ---
+  const SEEK_STEP = 5; // seconds
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    const tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+
+  function seekBy(delta) {
+    if (!audioEl || !isFinite(audioEl.duration)) return;
+    audioEl.currentTime = Math.min(audioEl.duration, Math.max(0, audioEl.currentTime + delta));
+    updateTimeDisplay();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isTypingTarget(e.target)) return;
+
+    switch (e.code) {
+      case 'Space':
+        e.preventDefault(); // don't scroll or re-click a focused button
+        togglePlay();
+        break;
+      case 'KeyF':
+        e.preventDefault();
+        toggleFullscreen();
+        break;
+      case 'ArrowLeft':
+        if (!audioEl) return;
+        e.preventDefault();
+        seekBy(-SEEK_STEP);
+        break;
+      case 'ArrowRight':
+        if (!audioEl) return;
+        e.preventDefault();
+        seekBy(SEEK_STEP);
+        break;
+      case 'KeyR':
+        e.preventDefault();
+        randomizeAll();
+        break;
     }
   });
 
