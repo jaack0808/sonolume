@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonolume</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-modern">
+  <canvas id="bgScene" class="bg-scene" width="480" height="270" aria-hidden="true"></canvas>
+  <div class="app">
+    <header class="page-header">
+      <div class="page-brand">
+        <span class="page-logo">SONOLUME</span>
+        <span class="page-tag">music visualizer</span>
+      </div>
+      <div class="header-badge" id="themeBadge">Silver MP3</div>
+    </header>
+
+    <main class="main-grid">
+      <section class="device-stage">
+        <div class="device-stage-content">
+        <div class="pixel-scene-wrap" aria-hidden="true">
+          <div class="pixel-scene-label">
+            <span class="pixel-scene-dot"></span>
+            <span id="pixelSceneLabel">NOW PLAYING</span>
+          </div>
+          <canvas id="pixelScene" class="pixel-scene" width="256" height="112"></canvas>
+        </div>
+        <div class="mp3-player" id="mp3Player">
+          <div class="player-shell-top">
+            <div class="player-brand-row">
+              <span class="player-brand">SONOLUME</span>
+              <span class="player-model">digital audio</span>
+            </div>
+
+            <div class="screen-bezel">
+              <div class="screen-inset">
+                <div class="screen-statusbar">
+                  <span class="screen-status-left">
+                    <span class="lcd-icon" aria-hidden="true">&#9835;</span>
+                    <span id="screenStatus">READY</span>
+                  </span>
+                  <span class="screen-status-right" id="timeDisplay">0:00 / 0:00</span>
+                </div>
+
+                <div class="screen-display">
+                  <div class="canvas-wrap" id="dropZone">
+                    <canvas id="visualizer"></canvas>
+                    <div class="drop-overlay" id="dropOverlay">
+                      <div class="drop-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M9 18V5l12-2v13"></path>
+                          <circle cx="6" cy="18" r="3"></circle>
+                          <circle cx="18" cy="16" r="3"></circle>
+                        </svg>
+                      </div>
+                      <p class="drop-title">LOAD A TRACK</p>
+                      <p class="drop-sub">drop audio file or press LOAD</p>
+                      <p class="drop-sub drop-sub-small">MP3 / WAV / OGG &bull; local files only</p>
+                      <button type="button" id="tryMeBtn" class="try-me-btn">TRY A DEMO TRACK</button>
+                      <input type="file" id="audioFile" accept="audio/*" hidden>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="screen-readout">
+                  <div class="track-marquee">
+                    <span class="track-name" id="trackName">No track loaded</span>
+                  </div>
+                  <div class="screen-mini-bars" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-shell-bottom">
+            <div class="player-btn-row">
+              <button class="hw-btn hw-btn-small" id="loadBtn" type="button" title="Load audio file">
+                <span class="hw-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M5 19h14"/></svg>
+                </span>
+                <span class="hw-btn-label">LOAD</span>
+              </button>
+              <button class="hw-btn hw-btn-small" id="fullscreenBtn" type="button" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+                <span class="hw-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path>
+                  </svg>
+                </span>
+                <span class="hw-btn-label">FULL</span>
+              </button>
+              <button class="hw-btn hw-btn-small" id="menuBtn" type="button" title="Open settings">
+                <span class="hw-btn-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </span>
+                <span class="hw-btn-label">MENU</span>
+              </button>
+            </div>
+
+            <div class="dpad-area">
+              <div class="dpad-ring">
+                <button class="dpad-btn dpad-left" id="seekBackBtn" type="button" title="Back 5s (Left Arrow)" aria-label="Seek back 5 seconds">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="2.5" height="14" rx="0.5"/><polygon points="21,5 11,12 21,19"/><polygon points="13,5 3,12 13,19"/></svg>
+                </button>
+                <button class="dpad-btn dpad-right" id="seekForwardBtn" type="button" title="Forward 5s (Right Arrow)" aria-label="Seek forward 5 seconds">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><rect x="18.5" y="5" width="2.5" height="14" rx="0.5"/><polygon points="3,5 13,12 3,19"/><polygon points="11,5 21,12 11,19"/></svg>
+                </button>
+                <button class="dpad-btn dpad-up" id="volUpBtn" type="button" title="Volume up" aria-label="Volume up">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <button class="dpad-btn dpad-down" id="volDownBtn" type="button" title="Volume down" aria-label="Volume down">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+                </button>
+
+                <button class="play-btn-center" id="playBtn" type="button" disabled>
+                  <span class="play-icon" id="playIcon">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
+                  </span>
+                  <span id="playLabel">PLAY</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="player-branding-bottom">
+              <span class="branding-mark">&#9670; SONOLUME &#9670;</span>
+            </div>
+          </div>
+        </div>
+        <p class="device-hint">Tip: click the screen or press LOAD to add a song. Use the controls to play, seek, and go fullscreen.</p>
+        </div>
+      </section>
+
+      <!-- Right: Settings panel -->
+      <aside class="controls-panel" id="settingsPanel">
+        <div class="panel-section">
+          <h2 class="section-title">Player Skin</h2>
+          <p class="section-hint">Pick a 2000s MP3 player style. The whole device changes.</p>
+          <div class="mapping-row">
+            <span class="mapping-label">Skin</span>
+            <select id="themeSelect" class="mapping-select">
+              <option value="modern" selected>Silver</option>
+              <option value="retro">Midnight</option>
+              <option value="disco">Candy Pop</option>
+              <option value="cobalt">Cobalt</option>
+              <option value="lime">Lime</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Particle color</span>
+            <input type="color" id="particleColor" class="color-input" value="#7ef2a6">
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Bar color</span>
+            <input type="color" id="barColor" class="color-input" value="#7ef2a6">
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Tunnel color</span>
+            <input type="color" id="tunnelColor" class="color-input" value="#7ef2a6">
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Radial color</span>
+            <input type="color" id="radialColor" class="color-input" value="#7ef2a6">
+          </div>
+          <div class="toggle-item" style="margin-top:0.85rem;">
+            <input type="checkbox" id="showLyricsCanvas">
+            <span class="toggle-label">Show lyrics on screen</span>
+          </div>
+          <div style="margin-top:1rem;">
+            <button id="randomizeBtn" class="btn-export" style="width:100%;" type="button">Randomize All</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Effects</h2>
+          <div class="fx-tabs">
+            <button type="button" class="fx-tab active" id="fxTab2d" data-fx-tab="2d">2D Effects</button>
+            <button type="button" class="fx-tab" id="fxTab3d" data-fx-tab="3d">3D Effects</button>
+          </div>
+
+          <div id="effects2d" class="fx-tab-panel">
+            <p class="section-hint" style="margin-bottom:0.75rem;">Toggle the classic 2D visualizer layers.</p>
+            <div class="toggle-group">
+              <label class="toggle-item">
+                <input type="checkbox" id="fxParticles" checked>
+                <span class="toggle-label">Particles</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fxBars" checked>
+                <span class="toggle-label">Bars</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fxTunnel" checked>
+                <span class="toggle-label">Tunnel</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fxRadial" checked>
+                <span class="toggle-label">Radial</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="effects3d" class="fx-tab-panel" style="display:none;">
+            <p class="section-hint" style="margin-bottom:0.75rem;">Toggle 3D scene layers (used when Visual mode is 3D).</p>
+            <div class="toggle-group">
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dTerrain" checked>
+                <span class="toggle-label">3D Terrain Grid</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dRings" checked>
+                <span class="toggle-label">3D Rings</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dOrbs" checked>
+                <span class="toggle-label">3D Orb Field</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dGlow" checked>
+                <span class="toggle-label">3D Glow / Ribbon</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dSun" checked>
+                <span class="toggle-label">3D Sun + Horizon</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dCity" checked>
+                <span class="toggle-label">3D City / Bars</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dRoad" checked>
+                <span class="toggle-label">3D Road Grid</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="fx3dOrb" checked>
+                <span class="toggle-label">3D Pulse Orb</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Mappings</h2>
+          <p class="section-hint">Choose 2D or 3D mode, then map audio features to the active visualizer.</p>
+
+          <div class="mapping-row">
+            <span class="mapping-label">Visual mode</span>
+            <select id="visualMode" class="mapping-select">
+              <option value="2d" selected>2D (Classic)</option>
+              <option value="3d">3D (Depth)</option>
+            </select>
+          </div>
+
+          <div id="mappings2d">
+
+          <div class="mapping-row">
+            <span class="mapping-label">Particle size</span>
+            <select id="mapParticleSize" class="mapping-select">
+              <option value="bass" selected>Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Particle count/energy</span>
+            <select id="mapParticleCount" class="mapping-select">
+              <option value="bass">Bass</option>
+              <option value="mids" selected>Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Bars height</span>
+            <select id="mapBars" class="mapping-select">
+              <option value="bass">Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble" selected>Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Tunnel speed</span>
+            <select id="mapTunnelSpeed" class="mapping-select">
+              <option value="bass">Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat" selected>Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Tunnel glow</span>
+            <select id="mapTunnelGlow" class="mapping-select">
+              <option value="bass" selected>Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">Radial intensity</span>
+            <select id="mapRadial" class="mapping-select">
+              <option value="bass" selected>Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          </div>
+
+          <div id="mappings3d" style="display:none;">
+          <div class="mapping-row">
+            <span class="mapping-label">3D terrain height</span>
+            <select id="map3dTerrain" class="mapping-select">
+              <option value="bass" selected>Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D ring energy</span>
+            <select id="map3dRing" class="mapping-select">
+              <option value="bass">Bass</option>
+              <option value="mids" selected>Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D tunnel speed</span>
+            <select id="map3dSpeed" class="mapping-select">
+              <option value="bass">Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat" selected>Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D glow/zoom</span>
+            <select id="map3dGlow" class="mapping-select">
+              <option value="bass" selected>Bass</option>
+              <option value="mids">Mids</option>
+              <option value="treble">Treble</option>
+              <option value="beat">Beat</option>
+            </select>
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D camera rotate</span>
+            <input type="range" id="map3dRotate" min="-1" max="1" step="0.01" value="0.25" style="width:100%; accent-color: var(--accent);">
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D auto spin</span>
+            <input type="checkbox" id="map3dAutoSpin" style="accent-color: var(--accent); width:18px; height:18px;">
+          </div>
+          <div class="mapping-row">
+            <span class="mapping-label">3D 360 auto-rotate</span>
+            <input type="checkbox" id="map3dAutoRotate360" style="accent-color: var(--accent); width:18px; height:18px;">
+          </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Sensitivity</h2>
+          <div class="slider-row">
+            <label for="sensitivity">Reactivity</label>
+            <input type="range" id="sensitivity" min="0.5" max="3" step="0.1" value="1.4">
+          </div>
+          <div class="slider-row">
+            <label for="smoothness">Smoothing</label>
+            <input type="range" id="smoothness" min="0" max="0.95" step="0.05" value="0.75">
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Lyrics</h2>
+          <p class="section-hint">Paste lyrics (plain text or LRC for sync), or load an MP3 with embedded lyrics (ID3).</p>
+          <textarea id="lyricsInput" class="lyrics-input" rows="5" placeholder="Paste lyrics here..."></textarea>
+          <div id="lyricsDisplay" class="lyrics-display">No lyrics loaded.</div>
+        </div>
+
+        <div class="panel-section">
+          <h2 class="section-title">Keyboard shortcuts</h2>
+          <ul class="shortcut-list">
+            <li><kbd>Space</kbd><span>Play / pause</span></li>
+            <li><kbd>F</kbd><span>Toggle fullscreen</span></li>
+            <li><kbd>&larr;</kbd> <kbd>&rarr;</kbd><span>Seek 5 seconds</span></li>
+            <li><kbd>R</kbd><span>Randomize all</span></li>
+          </ul>
+        </div>
+
+        <div class="panel-section export-section">
+          <h2 class="section-title">Export</h2>
+          <p class="section-hint">Record the screen + audio as a WebM video.</p>
+          <button class="btn-export" id="exportBtn" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="3" fill="currentColor"></circle>
+            </svg>
+            <span id="exportLabel">Export Video</span>
+          </button>
+          <p class="export-note" id="exportNote">Records the current visuals + audio as a WebM. Click again to stop & download.</p>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Web Audio API &middot; Canvas &middot; MediaRecorder</span>
+      <span class="footer-note">Sonolume MP3 Visualizer</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
